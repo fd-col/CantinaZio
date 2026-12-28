@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Cantina di Zio • Collezione Privata</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Serif elegante) + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        cellar: {
+                            bg: '#121011',
+                            surface: '#1A1718',
+                            card: '#221E20',
+                            border: '#342D30',
+                            text: '#F3ECE4',
+                            muted: '#A69891',
+                            gold: '#C9A96E',
+                            goldLight: '#E5CFA3',
+                            wine: '#7A242D',
+                            wineDark: '#4E161C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Stili personalizzati e animazioni */
+        body {
+            background-color: #121011;
+            color: #F3ECE4;
+            background-image: radial-gradient(circle at 50% 0%, rgba(122, 36, 45, 0.16) 0%, rgba(18, 16, 17, 1) 60%);
+            min-height: 100vh;
+        }
+
+        /* Scrollbar raffinata */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121011;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #342D30;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C9A96E;
+        }
+
+        /* Animazioni modali */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalIn 0.22s ease-out forwards;
+        }
+
+        /* Stili per la stampa / PDF */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #111111 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .wine-card {
+                break-inside: avoid;
+                border: 1px solid #ccc !important;
+                background: #fff !important;
+                color: #111 !important;
+                box-shadow: none !important;
+            }
+            .wine-card h3, .wine-card p, .wine-card span {
+                color: #111 !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-cellar-gold/30 selection:text-cellar-goldLight">
+
+    <!-- Header Principale -->
+    <header class="sticky top-0 z-30 bg-cellar-bg/85 backdrop-blur-md border-b border-cellar-border/70 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <!-- Logo & Titolo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-cellar-wine to-cellar-wineDark border border-cellar-gold/40 flex items-center justify-center shadow-lg shrink-0">
+                        <i data-lucide="wine" class="w-6 h-6 text-cellar-gold"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-2xl sm:text-3xl font-semibold tracking-wide text-cellar-text leading-none">
+                            La Cantina <span class="text-cellar-gold italic">di Zio</span>
+                        </h1>
+                        <div class="flex items-center gap-2 mt-1 flex-wrap">
+                            <p class="text-[11px] text-cellar-muted tracking-widest uppercase">Collezione Privata &bull; Archivio Vini</p>
+                            <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-cellar-surface border border-cellar-border text-cellar-muted">
+                                <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span id="syncText">Connessione cloud…</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Azioni Rapide Header -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="openFormModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cellar-gold to-[#DFC183] hover:brightness-110 text-cellar-bg font-semibold text-sm shadow-lg transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Aggiungi Vino</span>
+                    </button>
+                    <button onclick="window.print()" title="Stampa o salva PDF" class="p-2.5 rounded-xl bg-cellar-surface hover:bg-cellar-card border border-cellar-border text-cellar-muted hover:text-cellar-gold transition-colors">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="exportBackupJSON()" title="Esporta Backup JSON" class="p-2.5 rounded-xl bg-cellar-surface hover:bg-cellar-card border border-cellar-border text-cellar-muted hover:text-cellar-gold transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+                    <label title="Importa Backup JSON" class="cursor-pointer p-2.5 rounded-xl bg-cellar-surface hover:bg-cellar-card border border-cellar-border text-cellar-muted hover:text-cellar-gold transition-colors">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <input type="file" accept="application/json,.json" class="hidden" onchange="importBackupJSON(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Statistiche Sintetiche -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <div class="bg-cellar-surface border border-cellar-border/80 rounded-2xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cellar-wine/25 border border-cellar-wine/40 flex items-center justify-center shrink-0">
+                    <i data-lucide="layers" class="w-5 h-5 text-cellar-gold"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-cellar-muted uppercase tracking-wider">Etichette</p>
+                    <p id="stat-labels" class="font-serif text-2xl font-semibold text-cellar-text leading-tight">0</p>
+                </div>
+            </div>
+            <div class="bg-cellar-surface border border-cellar-border/80 rounded-2xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cellar-gold/15 border border-cellar-gold/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="wine" class="w-5 h-5 text-cellar-goldLight"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-cellar-muted uppercase tracking-wider">Bottiglie</p>
+                    <p id="stat-bottles" class="font-serif text-2xl font-semibold text-cellar-text leading-tight">0</p>
+                </div>
+            </div>
+            <div class="bg-cellar-surface border border-cellar-border/80 rounded-2xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cellar-card border border-cellar-border flex items-center justify-center shrink-0">
+                    <i data-lucide="calendar" class="w-5 h-5 text-cellar-gold"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-cellar-muted uppercase tracking-wider">Più Antico</p>
+                    <p id="stat-oldest" class="font-serif text-2xl font-semibold text-cellar-text leading-tight">—</p>
+                </div>
+            </div>
+            <div class="bg-cellar-surface border border-cellar-border/80 rounded-2xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cellar-card border border-cellar-border flex items-center justify-center shrink-0">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-cellar-gold"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-cellar-muted uppercase tracking-wider">Regioni</p>
+                    <p id="stat-regions" class="font-serif text-2xl font-semibold text-cellar-text leading-tight">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra Ricerca e Filtri -->
+        <section class="bg-cellar-surface/90 border border-cellar-border rounded-2xl p-4 mb-6 sm:mb-8 no-print">
+            <div class="flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
+                <!-- Campo Ricerca -->
+                <div class="relative flex-1 max-w-xl">
+                    <i data-lucide="search" class="w-4 h-4 text-cellar-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" placeholder="Cerca per nome, produttore, vitigno, regione o denominazione..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-sm text-cellar-text placeholder-cellar-muted/70 focus:outline-none focus:border-cellar-gold/60 transition-colors">
+                </div>
+
+                <!-- Filtro Annata -->
+                <div class="flex items-center gap-2">
+                    <label for="yearFilter" class="text-xs text-cellar-muted uppercase tracking-wider shrink-0">Annata:</label>
+                    <select id="yearFilter" class="px-3 py-2 rounded-xl bg-cellar-bg border border-cellar-border text-sm text-cellar-text focus:outline-none focus:border-cellar-gold/60">
+                        <option value="Tutte">Tutte</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pulsanti Tipologia -->
+            <div class="flex items-center gap-2 overflow-x-auto pt-4 mt-4 border-t border-cellar-border/60 pb-1" id="typeFilters">
+                <button data-type="Tutti" class="filter-btn active px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-gold text-cellar-bg transition-all whitespace-nowrap">Tutti</button>
+                <button data-type="Rosso" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-bg text-cellar-muted hover:text-cellar-text border border-cellar-border transition-all whitespace-nowrap">Rosso</button>
+                <button data-type="Bianco" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-bg text-cellar-muted hover:text-cellar-text border border-cellar-border transition-all whitespace-nowrap">Bianco</button>
+                <button data-type="Rosato" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-bg text-cellar-muted hover:text-cellar-text border border-cellar-border transition-all whitespace-nowrap">Rosato</button>
+                <button data-type="Bollicine" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-bg text-cellar-muted hover:text-cellar-text border border-cellar-border transition-all whitespace-nowrap">Bollicine</button>
+                <button data-type="Passito" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-bg text-cellar-muted hover:text-cellar-text border border-cellar-border transition-all whitespace-nowrap">Passito</button>
+            </div>
+        </section>
+
+        <!-- Griglia Galleria Vini -->
+        <section id="wineGallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- Generata dinamicamente da JavaScript -->
+        </section>
+
+        <!-- Stato Vuoto -->
+        <div id="emptyState" class="hidden text-center py-16 bg-cellar-surface/50 border border-dashed border-cellar-border rounded-2xl">
+            <i data-lucide="wine-off" class="w-12 h-12 text-cellar-muted/50 mx-auto mb-3"></i>
+            <h3 class="font-serif text-2xl text-cellar-text mb-1">Nessun vino trovato</h3>
+            <p class="text-sm text-cellar-muted mb-5">Prova a cambiare i filtri di ricerca oppure aggiungi una nuova bottiglia alla collezione.</p>
+            <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-cellar-card hover:bg-cellar-border border border-cellar-border text-sm text-cellar-gold transition-colors">
+                Mostra tutti i vini
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-cellar-border/60 py-6 mt-12 text-center text-xs text-cellar-muted no-print">
+        <p class="font-serif italic text-cellar-gold/80 text-sm mb-1">"Il vino è la poesia della terra."</p>
+        <p>La Cantina di Zio &bull; Sincronizzazione Firebase Firestore con salvataggio locale di backup.</p>
+    </footer>
+
+    <!-- Modale Dettaglio Vino -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target === this) closeDetailModal()">
+        <div id="detailModalContent" class="modal-animate bg-cellar-surface border border-cellar-border rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <!-- Popolato dinamicamente -->
+        </div>
+    </div>
+
+    <!-- Modale Conferma Eliminazione (mai alert/confirm) -->
+    <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="modal-animate bg-cellar-surface border border-cellar-border rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="trash-2" class="w-6 h-6 text-red-400"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-cellar-text mb-1">Eliminare questo vino?</h3>
+            <p class="text-sm text-cellar-muted mb-5">La scheda verrà rimossa definitivamente dalla collezione di zio.</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeDeleteConfirm()" class="px-4 py-2.5 rounded-xl bg-cellar-card hover:bg-cellar-border border border-cellar-border text-sm text-cellar-text transition-colors">Annulla</button>
+                <button id="confirmDeleteBtn" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-medium text-white transition-colors">Elimina</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Aggiungi / Modifica Vino -->
+    <div id="formModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target === this) closeFormModal()">
+        <div class="modal-animate bg-cellar-surface border border-cellar-border rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-10 bg-cellar-surface/95 backdrop-blur-sm border-b border-cellar-border px-6 py-4 flex items-center justify-between">
+                <h2 id="formModalTitle" class="font-serif text-2xl font-semibold text-cellar-text">Aggiungi un vino</h2>
+                <button onclick="closeFormModal()" class="p-2 rounded-full hover:bg-cellar-card text-cellar-muted hover:text-cellar-text transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="wineForm" onsubmit="saveWine(event)" class="p-6 space-y-5">
+                <input type="hidden" id="wineId">
+
+                <!-- Caricamento Foto dalla Galleria (SENZA capture="environment") -->
+                <div class="bg-cellar-bg/70 border border-cellar-border rounded-2xl p-4">
+                    <div class="flex flex-col sm:flex-row gap-4 items-center">
+                        <div class="w-28 h-36 rounded-xl bg-cellar-card border border-cellar-border overflow-hidden flex items-center justify-center shrink-0 relative">
+                            <img id="imagePreview" src="" alt="Anteprima bottiglia" class="hidden w-full h-full object-cover">
+                            <div id="imagePlaceholder" class="text-center p-2">
+                                <i data-lucide="image" class="w-7 h-7 text-cellar-muted/60 mx-auto mb-1"></i>
+                                <span class="text-[10px] text-cellar-muted">Nessuna foto</span>
+                            </div>
+                        </div>
+                        <div class="flex-1 text-center sm:text-left space-y-2.5 w-full">
+                            <div>
+                                <h3 class="text-sm font-medium text-cellar-text">Foto della bottiglia o etichetta</h3>
+                                <p class="text-xs text-cellar-muted">Scegli una foto dalla galleria: verrà ottimizzata automaticamente prima del salvataggio.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cellar-card hover:bg-cellar-border border border-cellar-border text-xs font-medium text-cellar-text transition-colors">
+                                    <i data-lucide="image-plus" class="w-3.5 h-3.5 text-cellar-gold"></i>
+                                    <span>Scegli dalla Galleria</span>
+                                    <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                </label>
+                                <button type="button" onclick="searchWineOnlineFromForm()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cellar-wine/25 hover:bg-cellar-wine/40 border border-cellar-wine/50 text-xs font-medium text-cellar-goldLight transition-colors">
+                                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                                    <span>Cerca su Google</span>
+                                </button>
+                                <button type="button" onclick="clearUploadedImage()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cellar-bg hover:bg-cellar-card border border-cellar-border text-xs text-cellar-muted hover:text-cellar-text transition-colors">
+                                    <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                                    <span>Rimuovi</span>
+                                </button>
+                            </div>
+                            <input type="url" id="wineImageUrl" placeholder="Oppure incolla qui l'URL di un'immagine trovata online..." class="w-full px-3 py-1.5 rounded-lg bg-cellar-surface border border-cellar-border text-xs text-cellar-text placeholder-cellar-muted/70 focus:outline-none focus:border-cellar-gold/50" oninput="handleUrlPreview(this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nuova Sezione: Incolla testo etichetta + Parser locale automatico -->
+                <div class="bg-gradient-to-br from-cellar-wine/15 to-cellar-bg border border-cellar-gold/30 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-medium text-cellar-goldLight flex items-center gap-1.5">
+                                <i data-lucide="scan-text" class="w-4 h-4 text-cellar-gold"></i>
+                                <span>Incolla testo etichetta</span>
+                            </h3>
+                            <p class="text-[11px] text-cellar-muted mt-0.5">Copia il testo dalla foto usando Google Lens o la galleria del telefono e incollalo qui: l'app compilerà automaticamente i campi senza API esterne.</p>
+                        </div>
+                    </div>
+                    <textarea id="rawLabelText" rows="3" placeholder="Esempio:&#10;Giacomo Conterno&#10;Barolo DOCG Monfortino Riserva&#10;2019 • 14,5% vol • Nebbiolo • Piemonte" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-xs text-cellar-text placeholder-cellar-muted/60 focus:outline-none focus:border-cellar-gold/60 resize-none"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="parseLabelTextAndFill()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cellar-gold to-[#DFC183] hover:brightness-110 text-cellar-bg font-semibold text-xs shadow-md transition-all active:scale-95">
+                            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                            <span>Compila campi automatico</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('rawLabelText').value=''" class="text-[11px] text-cellar-muted hover:text-cellar-text transition-colors">
+                            Svuota testo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Campi del Vino -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Nome del vino *</label>
+                        <input type="text" id="wineName" required placeholder="es. Barolo Riserva Monfortino" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Produttore / Cantina *</label>
+                        <input type="text" id="wineWinery" required placeholder="es. Giacomo Conterno" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Annata *</label>
+                        <input type="number" id="wineYear" required min="1900" max="2030" placeholder="es. 2019" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Tipologia *</label>
+                        <select id="wineType" required class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                            <option value="Rosso">Rosso</option>
+                            <option value="Bianco">Bianco</option>
+                            <option value="Rosato">Rosato</option>
+                            <option value="Bollicine">Bollicine</option>
+                            <option value="Passito">Passito</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Regione *</label>
+                        <input type="text" id="wineRegion" required placeholder="es. Piemonte" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Denominazione (DOC / DOCG / IGT / DOP)</label>
+                        <input type="text" id="wineDenomination" placeholder="es. Barolo DOCG" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Vitigno / Uvaggio</label>
+                        <input type="text" id="wineGrape" placeholder="es. Nebbiolo 100%" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Gradazione Alcolica</label>
+                        <input type="text" id="wineAlcohol" placeholder="es. 14.5% vol" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Bottiglie in cantina</label>
+                        <input type="number" id="wineBottles" min="0" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Stato maturazione</label>
+                        <select id="wineStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                            <option value="Pronto da bere">Pronto da bere</option>
+                            <option value="Da invecchiamento">Da invecchiamento</option>
+                            <option value="Al culmine">Al culmine</option>
+                            <option value="Occasione speciale">Occasione speciale</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Note di degustazione / Ricordi</label>
+                        <textarea id="wineNotes" rows="3" placeholder="Profumi, caratteristiche, occasione di acquisto..." class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60 resize-none"></textarea>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-cellar-muted uppercase tracking-wider mb-1.5">Abbinamenti Consigliati</label>
+                        <input type="text" id="winePairings" placeholder="es. Brasato, formaggi stagionati, tartufo bianco..." class="w-full px-3.5 py-2.5 rounded-xl bg-cellar-bg border border-cellar-border text-cellar-text text-sm focus:outline-none focus:border-cellar-gold/60">
+                    </div>
+                </div>
+
+                <!-- Pulsanti Form -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-cellar-border">
+                    <button type="button" onclick="closeFormModal()" class="px-5 py-2.5 rounded-xl bg-cellar-card hover:bg-cellar-border border border-cellar-border text-sm text-cellar-text transition-colors">
+                        Annulla
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cellar-gold to-[#DFC183] hover:brightness-110 text-cellar-bg font-semibold text-sm shadow-lg transition-all active:scale-95">
+                        Salva in Cantina
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifiche -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+        <div class="px-4 py-2.5 rounded-full bg-cellar-card border border-cellar-gold/40 text-cellar-text text-xs font-medium shadow-2xl flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-cellar-gold"></i>
+            <span id="toastMessage">Operazione completata</span>
+        </div>
+    </div>
+
+    <!-- Script Applicazione Principale -->
+    <script>
+        // 8 Vini Italiani Iconici precaricati di esempio
+        const DEFAULT_WINES = [
+            {
+                id: 'w-barolo-2016',
+                name: 'Barolo DOCG',
+                winery: 'Giacomo Conterno',
+                year: 2016,
+                type: 'Rosso',
+                denomination: 'Barolo DOCG',
+                region: 'Piemonte',
+                grape: 'Nebbiolo 100%',
+                alcohol: '14.5% vol',
+                bottles: 3,
+                status: 'Da invecchiamento',
+                notes: 'Grande eleganza, note di rosa appassita, ciliegia sotto spirito, cuoio e spezie dolci. Tannino fitto e lunghissima persistenza.',
+                pairings: 'Brasato al Barolo, tajarin al tartufo bianco, formaggi stagionati.',
+                image: ''
+            },
+            {
+                id: 'w-brunello-2017',
+                name: 'Brunello di Montalcino',
+                winery: 'Biondi-Santi',
+                year: 2017,
+                type: 'Rosso',
+                denomination: 'Brunello di Montalcino DOCG',
+                region: 'Toscana',
+                grape: 'Sangiovese Grosso 100%',
+                alcohol: '14.0% vol',
+                bottles: 2,
+                status: 'Al culmine',
+                notes: 'Profumi di amarena, tabacco dolce, sottobosco e sentori balsamici. Sorso teso, equilibrato e nobile.',
+                pairings: 'Bistecca alla fiorentina, cinghiale in umido, pecorino toscano.',
+                image: ''
+            },
+            {
+                id: 'w-amarone-2018',
+                name: 'Amarone della Valpolicella',
+                winery: 'Allegrini',
+                year: 2018,
+                type: 'Rosso',
+                denomination: 'Amarone della Valpolicella Classico DOCG',
+                region: 'Veneto',
+                grape: 'Corvina, Rondinella, Oseleta',
+                alcohol: '15.5% vol',
+                bottles: 4,
+                status: 'Occasione speciale',
+                notes: 'Struttura imponente con sentori di prugna secca, cacao amaro, pepe nero e liquirizia.',
+                pairings: 'Arrosti importanti, stracotto, formaggi erborinati.',
+                image: ''
+            },
+            {
+                id: 'w-montepulciano-2019',
+                name: 'Montepulciano d\'Abruzzo',
+                winery: 'Emidio Pepe',
+                year: 2019,
+                type: 'Rosso',
+                denomination: 'Montepulciano d\'Abruzzo DOC',
+                region: 'Abruzzo',
+                grape: 'Montepulciano 100%',
+                alcohol: '13.5% vol',
+                bottles: 6,
+                status: 'Pronto da bere',
+                notes: 'Vino artigianale vibrante e profondo, ricco di frutti di bosco neri, erbe aromatiche e mineralità.',
+                pairings: 'Arrosticini, pallotte cacio e ove, ragù di agnello.',
+                image: ''
+            },
+            {
+                id: 'w-cerasuolo-2023',
+                name: 'Cerasuolo d\'Abruzzo',
+                winery: 'Valentini',
+                year: 2023,
+                type: 'Rosato',
+                denomination: 'Cerasuolo d\'Abruzzo DOC',
+                region: 'Abruzzo',
+                grape: 'Montepulciano 100%',
+                alcohol: '13.0% vol',
+                bottles: 5,
+                status: 'Pronto da bere',
+                notes: 'Colore cerasuolo intenso, profumi di ciliegia fresca, fragolina di bosco e petali di rosa.',
+                pairings: 'Brodetto di pesce, pizza gourmet, salumi e formaggi freschi.',
+                image: ''
+            },
+            {
+                id: 'w-vermentino-2022',
+                name: 'Vermentino di Sardegna',
+                winery: 'Argiolas',
+                year: 2022,
+                type: 'Bianco',
+                denomination: 'Vermentino di Sardegna DOC',
+                region: 'Sardegna',
+                grape: 'Vermentino 100%',
+                alcohol: '13.5% vol',
+                bottles: 4,
+                status: 'Pronto da bere',
+                notes: 'Fresco e sapido con note di agrumi, pesca bianca, mandorla dolce e macchia mediterranea.',
+                pairings: 'Crudi di mare, fregola alle arselle, orata al forno.',
+                image: ''
+            },
+            {
+                id: 'w-franciacorta-2019',
+                name: 'Franciacorta Satèn',
+                winery: 'Ca\' del Bosco',
+                year: 2019,
+                type: 'Bollicine',
+                denomination: 'Franciacorta DOCG',
+                region: 'Lombardia',
+                grape: 'Chardonnay 100%',
+                alcohol: '12.5% vol',
+                bottles: 3,
+                status: 'Occasione speciale',
+                notes: 'Perlage finissimo e setoso, profumi di crosta di pane, nocciola tostata e mela golden.',
+                pairings: 'Aperitivi eleganti, risotto allo champagne, crostacei.',
+                image: ''
+            },
+            {
+                id: 'w-passito-2020',
+                name: 'Passito di Pantelleria Ben Ryé',
+                winery: 'Donnafugata',
+                year: 2020,
+                type: 'Passito',
+                denomination: 'Passito di Pantelleria DOC',
+                region: 'Sicilia',
+                grape: 'Zibibbo 100%',
+                alcohol: '14.5% vol',
+                bottles: 2,
+                status: 'Al culmine',
+                notes: 'Ambrato luminoso, avvolgente con albicocca disidratata, fichi secchi, miele di acacia e scorza d\'arancia candita.',
+                pairings: 'Cannoli siciliani, pasticceria secca, formaggi piccanti.',
+                image: ''
+            }
+        ];
+
+        // Stato globale condiviso con il modulo Firebase
+        const STORAGE_KEY = 'la_cantina_di_zio_v2';
+        window.DEFAULT_WINES = DEFAULT_WINES;
+        window.wines = [];
+        let activeTypeFilter = 'Tutti';
+        let activeYearFilter = 'Tutte';
+        let searchQuery = '';
+        let currentUploadedImage = '';
+        let pendingDeleteId = null;
+
+        // Caricamento iniziale IMMEDIATO da localStorage o DEFAULT_WINES (zero schermate vuote)
+        function loadInitialWines() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        window.wines = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Lettura localStorage non riuscita:', e);
+            }
+            window.wines = [...DEFAULT_WINES];
+            saveToLocalCache();
+        }
+
+        function saveToLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(window.wines));
+            } catch (e) {
+                showToast('Spazio locale quasi pieno: prova a rimuovere qualche foto.');
+            }
+        }
+        window.saveToLocalCache = saveToLocalCache;
+
+        // Colori badge tipologia
+        function getTypeBadgeClasses(type) {
+            switch (type) {
+                case 'Rosso': return 'bg-[#7A242D]/30 text-[#F2A6AC] border-[#7A242D]/60';
+                case 'Bianco': return 'bg-[#C9A96E]/20 text-[#E5CFA3] border-[#C9A96E]/45';
+                case 'Rosato': return 'bg-pink-500/20 text-pink-200 border-pink-400/40';
+                case 'Bollicine': return 'bg-sky-500/20 text-sky-200 border-sky-400/40';
+                case 'Passito': return 'bg-amber-600/25 text-amber-200 border-amber-500/45';
+                default: return 'bg-cellar-card text-cellar-muted border-cellar-border';
+            }
+        }
+
+        // Genera illustrazione SVG elegante se manca la foto
+        function getBottleSVG(type, name) {
+            const colorMap = {
+                'Rosso': '#7A242D',
+                'Bianco': '#C9A96E',
+                'Rosato': '#C86D7C',
+                'Bollicine': '#8FB8C9',
+                'Passito': '#B87333'
+            };
+            const accent = colorMap[type] || '#C9A96E';
+            const initials = (name || 'V').substring(0, 2).toUpperCase();
+            return `
+                <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#1E191B] to-[#141112] p-4 select-none">
+                    <svg viewBox="0 0 100 180" class="w-20 h-36 drop-shadow-2xl">
+                        <rect x="42" y="10" width="16" height="36" rx="3" fill="#2A2426" stroke="${accent}" stroke-width="1.5"/>
+                        <rect x="41" y="10" width="18" height="9" rx="2" fill="${accent}"/>
+                        <path d="M42 46 Q42 64 26 78 L26 164 Q26 172 34 172 L66 172 Q74 172 74 164 L74 78 Q58 64 58 46 Z" fill="#181415" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.5"/>
+                        <rect x="31" y="96" width="38" height="48" rx="3" fill="#F3ECE4"/>
+                        <rect x="34" y="99" width="32" height="42" rx="2" fill="none" stroke="${accent}" stroke-width="1"/>
+                        <text x="50" y="124" text-anchor="middle" fill="#1A1718" font-family="Cormorant Garamond, Georgia, serif" font-size="14" font-weight="700">${initials}</text>
+                        <line x1="39" y1="132" x2="61" y2="132" stroke="${accent}" stroke-width="1"/>
+                    </svg>
+                    <span class="text-[10px] tracking-widest uppercase text-cellar-muted/70 mt-1">${type}</span>
+                </div>
+            `;
+        }
+
+        // Aggiorna statistiche
+        function updateStats() {
+            const list = window.wines;
+            document.getElementById('stat-labels').textContent = list.length;
+            const totalBottles = list.reduce((sum, w) => sum + (parseInt(w.bottles) || 0), 0);
+            document.getElementById('stat-bottles').textContent = totalBottles;
+            const years = list.map(w => parseInt(w.year)).filter(y => !isNaN(y) && y > 1800);
+            document.getElementById('stat-oldest').textContent = years.length ? Math.min(...years) : '—';
+            const regions = new Set(list.map(w => (w.region || '').trim().toLowerCase()).filter(Boolean));
+            document.getElementById('stat-regions').textContent = regions.size;
+        }
+
+        // Popola filtro annate
+        function updateYearFilterOptions() {
+            const select = document.getElementById('yearFilter');
+            const current = select.value || 'Tutte';
+            const years = [...new Set(window.wines.map(w => parseInt(w.year)).filter(y => !isNaN(y)))].sort((a, b) => b - a);
+            select.innerHTML = '<option value="Tutte">Tutte</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+            if (years.includes(parseInt(current))) {
+                select.value = current;
+            } else {
+                select.value = 'Tutte';
+                activeYearFilter = 'Tutte';
+            }
+        }
+
+        // Render Galleria
+        function renderGallery() {
+            updateStats();
+            updateYearFilterOptions();
+
+            const gallery = document.getElementById('wineGallery');
+            const emptyState = document.getElementById('emptyState');
+
+            const filtered = window.wines.filter(w => {
+                const matchType = activeTypeFilter === 'Tutti' || w.type === activeTypeFilter;
+                const matchYear = activeYearFilter === 'Tutte' || String(w.year) === String(activeYearFilter);
+                const q = searchQuery.toLowerCase();
+                const matchQuery = !q ||
+                    (w.name || '').toLowerCase().includes(q) ||
+                    (w.winery || '').toLowerCase().includes(q) ||
+                    (w.region || '').toLowerCase().includes(q) ||
+                    (w.grape || '').toLowerCase().includes(q) ||
+                    (w.denomination || '').toLowerCase().includes(q);
+                return matchType && matchYear && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                gallery.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                gallery.innerHTML = filtered.map(w => `
+                    <article onclick="openDetailModal('${w.id}')" class="wine-card group cursor-pointer bg-cellar-surface hover:bg-cellar-card border border-cellar-border hover:border-cellar-gold/50 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col">
+                        <div class="relative h-56 overflow-hidden bg-cellar-bg">
+                            ${w.image
+                                ? `<img src="${w.image}" alt="${escapeHtml(w.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                   <div style="display:none;" class="w-full h-full">${getBottleSVG(w.type, w.name)}</div>`
+                                : getBottleSVG(w.type, w.name)
+                            }
+                            <div class="absolute top-3 left-3 flex gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium border backdrop-blur-md ${getTypeBadgeClasses(w.type)}">${escapeHtml(w.type)}</span>
+                            </div>
+                            <div class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-xs font-serif font-semibold bg-black/70 border border-cellar-gold/40 text-cellar-goldLight backdrop-blur-md">
+                                ${escapeHtml(w.year)}
+                            </div>
+                            <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/65 border border-white/10 text-[10px] text-cellar-text/90 backdrop-blur-sm">
+                                ${w.bottles} ${parseInt(w.bottles) === 1 ? 'bott.' : 'bott.'}
+                            </div>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-widest text-cellar-gold/90 truncate">${escapeHtml(w.winery || 'Produttore n/d')}</p>
+                                <h3 class="font-serif text-xl font-semibold text-cellar-text group-hover:text-cellar-goldLight transition-colors leading-snug mt-0.5 line-clamp-2">${escapeHtml(w.name)}</h3>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-cellar-border/60 flex items-center justify-between text-xs text-cellar-muted">
+                                <span class="flex items-center gap-1 truncate">
+                                    <i data-lucide="map-pin" class="w-3 h-3 text-cellar-gold shrink-0"></i>
+                                    <span class="truncate">${escapeHtml(w.region || 'Italia')}</span>
+                                </span>
+                                ${w.alcohol ? `<span class="shrink-0 text-[11px] text-cellar-muted/90">${escapeHtml(w.alcohol)}</span>` : ''}
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+        window.renderGallery = renderGallery;
+
+        // Escape HTML per sicurezza
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // Modale Dettaglio
+        function openDetailModal(id) {
+            const wine = window.wines.find(w => w.id === id);
+            if (!wine) return;
+
+            const content = document.getElementById('detailModalContent');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                    <div class="md:col-span-5 relative min-h-[260px] md:min-h-[420px] bg-cellar-bg">
+                        ${wine.image
+                            ? `<img src="${wine.image}" alt="${escapeHtml(wine.name)}" class="w-full h-full object-cover">`
+                            : getBottleSVG(wine.type, wine.name)
+                        }
+                        <button onclick="closeDetailModal()" class="md:hidden absolute top-3 right-3 p-2 rounded-full bg-black/65 text-white">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="md:col-span-7 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getTypeBadgeClasses(wine.type)}">${escapeHtml(wine.type)}</span>
+                                <button onclick="closeDetailModal()" class="hidden md:inline-flex p-1.5 rounded-full hover:bg-cellar-card text-cellar-muted hover:text-cellar-text transition-colors">
+                                    <i data-lucide="x" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs uppercase tracking-widest text-cellar-gold mt-1">${escapeHtml(wine.winery)}</p>
+                            <h2 class="font-serif text-3xl font-semibold text-cellar-text leading-tight mt-0.5">${escapeHtml(wine.name)}</h2>
+                            <p class="text-sm text-cellar-muted mt-1 flex items-center gap-2">
+                                <span>Annata <strong class="text-cellar-goldLight font-serif text-base">${escapeHtml(wine.year)}</strong></span>
+                                <span>&bull;</span>
+                                <span>${escapeHtml(wine.region)}</span>
+                            </p>
+
+                            <div class="grid grid-cols-2 gap-3 my-5">
+                                <div class="bg-cellar-bg border border-cellar-border rounded-xl p-3">
+                                    <p class="text-[10px] text-cellar-muted uppercase tracking-wider">Vitigno</p>
+                                    <p class="text-sm text-cellar-text font-medium mt-0.5">${escapeHtml(wine.grape || '—')}</p>
+                                </div>
+                                <div class="bg-cellar-bg border border-cellar-border rounded-xl p-3">
+                                    <p class="text-[10px] text-cellar-muted uppercase tracking-wider">Gradazione</p>
+                                    <p class="text-sm text-cellar-text font-medium mt-0.5">${escapeHtml(wine.alcohol || '—')}</p>
+                                </div>
+                                ${wine.denomination ? `
+                                <div class="bg-cellar-bg border border-cellar-border rounded-xl p-3 col-span-2">
+                                    <p class="text-[10px] text-cellar-muted uppercase tracking-wider">Denominazione</p>
+                                    <p class="text-sm text-cellar-goldLight font-medium mt-0.5">${escapeHtml(wine.denomination)}</p>
+                                </div>` : ''}
+                                <div class="bg-cellar-bg border border-cellar-border rounded-xl p-3 col-span-2 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[10px] text-cellar-muted uppercase tracking-wider">Bottiglie in cantina</p>
+                                        <p class="text-xs text-cellar-gold mt-0.5">${escapeHtml(wine.status || 'Pronto da bere')}</p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="adjustBottles('${wine.id}', -1)" class="w-8 h-8 rounded-lg bg-cellar-card hover:bg-cellar-border border border-cellar-border flex items-center justify-center text-cellar-text">−</button>
+                                        <span class="font-serif text-xl font-semibold w-7 text-center">${wine.bottles}</span>
+                                        <button onclick="adjustBottles('${wine.id}', 1)" class="w-8 h-8 rounded-lg bg-cellar-card hover:bg-cellar-border border border-cellar-border flex items-center justify-center text-cellar-text">+</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <h4 class="text-xs text-cellar-muted uppercase tracking-wider mb-1.5">Note di degustazione</h4>
+                                <p class="text-sm text-cellar-text/90 leading-relaxed italic font-serif bg-cellar-bg/60 border border-cellar-border/60 rounded-xl p-3.5">
+                                    "${escapeHtml(wine.notes || 'Nessuna nota di degustazione aggiunta.')}"
+                                </p>
+                                ${wine.pairings ? `
+                                <div class="mt-3 flex items-start gap-2 text-xs text-cellar-muted">
+                                    <i data-lucide="utensils" class="w-3.5 h-3.5 text-cellar-gold shrink-0 mt-0.5"></i>
+                                    <span><strong class="text-cellar-text">Abbinamenti:</strong> ${escapeHtml(wine.pairings)}</span>
+                                </div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 pt-4 border-t border-cellar-border">
+                            <button onclick="editWine('${wine.id}')" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cellar-card hover:bg-cellar-border border border-cellar-border text-sm text-cellar-text transition-colors">
+                                <i data-lucide="pencil" class="w-4 h-4 text-cellar-gold"></i>
+                                <span>Modifica</span>
+                            </button>
+                            <button onclick="askDeleteWine('${wine.id}')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-950/40 hover:bg-red-900/50 border border-red-800/40 text-sm text-red-300 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Elimina</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('detailModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        async function adjustBottles(id, delta) {
+            const wine = window.wines.find(w => w.id === id);
+            if (!wine) return;
+            const newCount = Math.max(0, (parseInt(wine.bottles) || 0) + delta);
+            wine.bottles = newCount;
+            saveToLocalCache();
+            renderGallery();
+            openDetailModal(id);
+            if (window.cloudUpdateBottles) {
+                await window.cloudUpdateBottles(id, newCount);
+            }
+        }
+
+        // Conferma eliminazione senza confirm()
+        function askDeleteWine(id) {
+            pendingDeleteId = id;
+            document.getElementById('confirmDeleteModal').classList.remove('hidden');
+            document.getElementById('confirmDeleteBtn').onclick = async () => {
+                if (pendingDeleteId) {
+                    await deleteWine(pendingDeleteId);
+                    pendingDeleteId = null;
+                }
+                closeDeleteConfirm();
+            };
+        }
+
+        function closeDeleteConfirm() {
+            document.getElementById('confirmDeleteModal').classList.add('hidden');
+        }
+
+        // Modale Aggiungi / Modifica
+        function openFormModal() {
+            document.getElementById('wineForm').reset();
+            document.getElementById('wineId').value = '';
+            document.getElementById('rawLabelText').value = '';
+            document.getElementById('formModalTitle').textContent = 'Aggiungi un vino';
+            currentUploadedImage = '';
+            resetImagePreview();
+            document.getElementById('formModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function editWine(id) {
+            const wine = window.wines.find(w => w.id === id);
+            if (!wine) return;
+            closeDetailModal();
+
+            document.getElementById('wineId').value = wine.id;
+            document.getElementById('formModalTitle').textContent = 'Modifica scheda vino';
+            document.getElementById('wineName').value = wine.name || '';
+            document.getElementById('wineWinery').value = wine.winery || '';
+            document.getElementById('wineYear').value = wine.year || '';
+            document.getElementById('wineType').value = wine.type || 'Rosso';
+            document.getElementById('wineRegion').value = wine.region || '';
+            document.getElementById('wineDenomination').value = wine.denomination || '';
+            document.getElementById('wineGrape').value = wine.grape || '';
+            document.getElementById('wineAlcohol').value = wine.alcohol || '';
+            document.getElementById('wineBottles').value = wine.bottles ?? 1;
+            document.getElementById('wineStatus').value = wine.status || 'Pronto da bere';
+            document.getElementById('wineNotes').value = wine.notes || '';
+            document.getElementById('winePairings').value = wine.pairings || '';
+            document.getElementById('rawLabelText').value = '';
+
+            currentUploadedImage = wine.image || '';
+            if (currentUploadedImage) {
+                showImagePreview(currentUploadedImage);
+                if (currentUploadedImage.startsWith('http')) {
+                    document.getElementById('wineImageUrl').value = currentUploadedImage;
+                }
+            } else {
+                resetImagePreview();
+            }
+
+            document.getElementById('formModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeFormModal() {
+            document.getElementById('formModal').classList.add('hidden');
+        }
+
+        // Gestione immagine con compressione automatica su <canvas>
+        function handleImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 800;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round(height * (maxDim / width));
+                            width = maxDim;
+                        } else {
+                            width = Math.round(width * (maxDim / height));
+                            height = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    // Comprimi in JPEG per restare ben sotto il limite di Firestore (1MB)
+                    currentUploadedImage = canvas.toDataURL('image/jpeg', 0.72);
+                    showImagePreview(currentUploadedImage);
+                    document.getElementById('wineImageUrl').value = '';
+                    showToast('Foto caricata e ottimizzata!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleUrlPreview(url) {
+            const trimmed = (url || '').trim();
+            if (trimmed && /^https?:\/\//i.test(trimmed)) {
+                currentUploadedImage = trimmed;
+                showImagePreview(trimmed);
+            }
+        }
+
+        function clearUploadedImage() {
+            currentUploadedImage = '';
+            document.getElementById('wineImageUrl').value = '';
+            document.getElementById('photoInput').value = '';
+            resetImagePreview();
+        }
+
+        function showImagePreview(src) {
+            const img = document.getElementById('imagePreview');
+            img.src = src;
+            img.classList.remove('hidden');
+            document.getElementById('imagePlaceholder').classList.add('hidden');
+        }
+
+        function resetImagePreview() {
+            const img = document.getElementById('imagePreview');
+            img.src = '';
+            img.classList.add('hidden');
+            document.getElementById('imagePlaceholder').classList.remove('hidden');
+        }
+
+        function searchWineOnlineFromForm() {
+            const name = document.getElementById('wineName').value.trim();
+            const winery = document.getElementById('wineWinery').value.trim();
+            const year = document.getElementById('wineYear').value.trim();
+            const query = [winery, name, year, 'vino bottiglia'].filter(Boolean).join(' ');
+            window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`, '_blank');
+        }
+
+        // ============================================================
+        // PARSER LOCALE "INCOLLA TESTO ETICHETTA" (Zero API esterne)
+        // ============================================================
+        const ITALIAN_REGIONS = [
+            'Piemonte', 'Valle d\'Aosta', 'Lombardia', 'Trentino-Alto Adige', 'Trentino', 'Alto Adige',
+            'Veneto', 'Friuli-Venezia Giulia', 'Friuli', 'Liguria', 'Emilia-Romagna', 'Emilia', 'Romagna',
+            'Toscana', 'Umbria', 'Marche', 'Lazio', 'Abruzzo', 'Molise',
+            'Campania', 'Puglia', 'Basilicata', 'Calabria', 'Sicilia', 'Sardegna'
+        ];
+
+        const KNOWN_GRAPES = [
+            'Nebbiolo', 'Sangiovese', 'Montepulciano', 'Primitivo', 'Negroamaro', 'Barbera',
+            'Aglianico', 'Pinot Nero', 'Pinot Grigio', 'Pinot Bianco', 'Merlot', 'Cabernet Sauvignon',
+            'Cabernet Franc', 'Cabernet', 'Trebbiano', 'Pecorino', 'Vermentino', 'Chardonnay',
+            'Sauvignon Blanc', 'Sauvignon', 'Glera', 'Corvina', 'Rondinella', 'Molinara', 'Oseleta',
+            'Nero d\'Avola', 'Syrah', 'Shiraz', 'Dolcetto', 'Sagrantino', 'Cannonau', 'Zibibbo',
+            'Grillo', 'Fiano', 'Greco', 'Falanghina', 'Passerina', 'Verdicchio', 'Arneis', 'Gewürztraminer',
+            'Riesling', 'Ribolla Gialla', 'Lambrusco', 'Malvasia', 'Moscato', 'Lagrein', 'Teroldego',
+            'Ciliegiolo', 'Carignano', 'Etna Rosso', 'Nerello Mascalese'
+        ];
+
+        function parseLabelTextAndFill() {
+            const raw = document.getElementById('rawLabelText').value.trim();
+            if (!raw) {
+                showToast('Incolla prima il testo letto dall\'etichetta.');
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const fullText = raw;
+            const lower = fullText.toLowerCase();
+            let filled = [];
+
+            // 1. Annata (4 cifre tra 1900 e 2030)
+            const yearMatch = fullText.match(/\b(19[0-9]{2}|20[0-2][0-9]|2030)\b/);
+            if (yearMatch) {
+                document.getElementById('wineYear').value = yearMatch[1];
+                filled.push('annata');
+            }
+
+            // 2. Gradazione alcolica (es. 14.5%, 13,5% vol, 12% alc)
+            const alcMatch = fullText.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*%(?:\s*(?:vol|alc|v\/v))?/i);
+            if (alcMatch) {
+                const alcValue = alcMatch[1].replace(',', '.') + '% vol';
+                document.getElementById('wineAlcohol').value = alcValue;
+                filled.push('gradazione');
+            }
+
+            // 3. Denominazione (DOCG, DOC, IGT, IGP, DOP)
+            const denomMatch = fullText.match(/([A-Za-zÀ-ÿ'’\-\s]{2,40}\b(?:DOCG|DOC|IGT|IGP|DOP)\b(?:\s+[A-Za-zÀ-ÿ]+)?)/i);
+            if (denomMatch) {
+                const cleanedDenom = denomMatch[1].replace(/\s+/g, ' ').trim();
+                document.getElementById('wineDenomination').value = cleanedDenom;
+                filled.push('denominazione');
+            }
+
+            // 4. Regione (tutte le 20 regioni italiane)
+            for (const reg of ITALIAN_REGIONS) {
+                const regRegex = new RegExp(`\\b${reg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+                if (regRegex.test(fullText)) {
+                    let canonical = reg;
+                    if (/friuli/i.test(reg)) canonical = 'Friuli-Venezia Giulia';
+                    else if (/trentino|alto adige/i.test(reg)) canonical = 'Trentino-Alto Adige';
+                    else if (/emilia|romagna/i.test(reg)) canonical = 'Emilia-Romagna';
+                    document.getElementById('wineRegion').value = canonical;
+                    filled.push('regione');
+                    break;
+                }
+            }
+
+            // 5. Vitigno
+            const foundGrapes = [];
+            for (const grape of KNOWN_GRAPES) {
+                const gRegex = new RegExp(`\\b${grape.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+                if (gRegex.test(fullText) && !foundGrapes.includes(grape)) {
+                    foundGrapes.push(grape);
+                }
+            }
+            if (foundGrapes.length > 0) {
+                document.getElementById('wineGrape').value = foundGrapes.slice(0, 3).join(', ');
+                filled.push('vitigno');
+            }
+
+            // 6. Tipologia (da parole chiave, denominazioni o vitigni noti)
+            let detectedType = null;
+            if (/\b(passito|vin santo|recioto|moscato passito|vendemmia tardiva|zibibbo|sauternes|ben ry[eé])\b/i.test(lower)) {
+                detectedType = 'Passito';
+            } else if (/\b(prosecco|franciacorta|champagne|spumante|brut|sat[eè]n|pas dos[eé]|metodo classico|trentodoc|alta langa|bollicine|cr[eé]mant|cava|lambrusco|glera|extra dry)\b/i.test(lower)) {
+                detectedType = 'Bollicine';
+            } else if (/\b(cerasuolo|rosato|ros[eé]|chiaretto|lagrein kretzer)\b/i.test(lower)) {
+                detectedType = 'Rosato';
+            } else if (/\b(bianco|blanc|vermentino|pecorino|chardonnay|sauvignon|trebbiano|pinot grigio|pinot bianco|fiano|greco di tufo|falanghina|passerina|verdicchio|arneis|riesling|gew[uü]rztraminer|ribolla|grillo|soave|lugana|gavi|frascati)\b/i.test(lower)) {
+                detectedType = 'Bianco';
+            } else if (/\b(rosso|rouge|barolo|barbaresco|brunello|amarone|chianti|montepulciano|nebbiolo|sangiovese|primitivo|negroamaro|barbera|aglianico|pinot nero|merlot|cabernet|syrah|nero d'avola|sagrantino|cannonau|valpolicella|taurasi|bolgheri|sassicaia|tignanello|ornellaia|riserva)\b/i.test(lower)) {
+                detectedType = 'Rosso';
+            }
+            if (detectedType) {
+                document.getElementById('wineType').value = detectedType;
+                filled.push('tipologia');
+            }
+
+            // 7. Nome e Produttore dalle prime righe utili
+            const usefulLines = lines.filter(l => {
+                if (l.length < 3) return false;
+                if (/^\d{4}$/.test(l)) return false;
+                if (/^\d+[.,]?\d*\s*%/.test(l)) return false;
+                return true;
+            });
+
+            if (usefulLines.length >= 2) {
+                document.getElementById('wineWinery').value = usefulLines[0];
+                document.getElementById('wineName').value = usefulLines[1];
+                filled.push('produttore', 'nome');
+            } else if (usefulLines.length === 1) {
+                document.getElementById('wineName').value = usefulLines[0];
+                filled.push('nome');
+            }
+
+            if (filled.length > 0) {
+                showToast(`Compilati automaticamente: ${filled.join(', ')}.`);
+            } else {
+                showToast('Nessun dato riconosciuto automaticamente. Controlla il testo incollato.');
+            }
+        }
+
+        // Salvataggio Vino (locale + Firestore)
+        async function saveWine(event) {
+            event.preventDefault();
+            const id = document.getElementById('wineId').value;
+            const wineData = {
+                id: id || 'w-' + Date.now(),
+                name: document.getElementById('wineName').value.trim(),
+                year: parseInt(document.getElementById('wineYear').value) || new Date().getFullYear(),
+                type: document.getElementById('wineType').value,
+                winery: document.getElementById('wineWinery').value.trim(),
+                region: document.getElementById('wineRegion').value.trim(),
+                denomination: document.getElementById('wineDenomination').value.trim(),
+                grape: document.getElementById('wineGrape').value.trim(),
+                alcohol: document.getElementById('wineAlcohol').value.trim(),
+                bottles: parseInt(document.getElementById('wineBottles').value) || 0,
+                status: document.getElementById('wineStatus').value,
+                notes: document.getElementById('wineNotes').value.trim(),
+                pairings: document.getElementById('winePairings').value.trim(),
+                image: currentUploadedImage
+            };
+
+            if (id) {
+                const idx = window.wines.findIndex(w => w.id === id);
+                if (idx !== -1) window.wines[idx] = wineData;
+            } else {
+                window.wines.unshift(wineData);
+            }
+
+            saveToLocalCache();
+            renderGallery();
+            closeFormModal();
+
+            const synced = window.cloudSaveWine ? await window.cloudSaveWine(wineData) : false;
+            showToast(synced
+                ? (id ? 'Vino aggiornato e sincronizzato su cloud!' : 'Vino salvato e sincronizzato su cloud!')
+                : (id ? 'Vino aggiornato in locale.' : 'Vino salvato in locale.'));
+        }
+
+        async function deleteWine(id) {
+            window.wines = window.wines.filter(w => w.id !== id);
+            saveToLocalCache();
+            renderGallery();
+            closeDetailModal();
+            const synced = window.cloudDeleteWine ? await window.cloudDeleteWine(id) : false;
+            showToast(synced ? 'Vino eliminato anche dal cloud.' : 'Vino rimosso dalla collezione.');
+        }
+
+        // Backup JSON Esporta / Importa
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(window.wines, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cantina_di_zio_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON esportato!');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error('Formato non valido');
+                    window.wines = imported;
+                    saveToLocalCache();
+                    renderGallery();
+                    if (window.cloudSaveWine) {
+                        for (const w of imported) {
+                            await window.cloudSaveWine(w);
+                        }
+                    }
+                    showToast(`Importati ${imported.length} vini nella cantina!`);
+                } catch (err) {
+                    showToast('File JSON non valido o danneggiato.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Reset filtri
+        function resetFilters() {
+            searchQuery = '';
+            activeTypeFilter = 'Tutti';
+            activeYearFilter = 'Tutte';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('yearFilter').value = 'Tutte';
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isAll = btn.dataset.type === 'Tutti';
+                btn.className = isAll
+                    ? 'filter-btn active px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-gold text-cellar-bg transition-all whitespace-nowrap'
+                    : 'filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-bg text-cellar-muted hover:text-cellar-text border border-cellar-border transition-all whitespace-nowrap';
+            });
+            renderGallery();
+        }
+
+        // Toast
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        // Event Listeners filtri
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderGallery();
+        });
+
+        document.getElementById('yearFilter').addEventListener('change', (e) => {
+            activeYearFilter = e.target.value;
+            renderGallery();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTypeFilter = btn.dataset.type;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.className = 'filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-bg text-cellar-muted hover:text-cellar-text border border-cellar-border transition-all whitespace-nowrap';
+                });
+                btn.className = 'filter-btn active px-4 py-1.5 rounded-full text-xs font-medium bg-cellar-gold text-cellar-bg transition-all whitespace-nowrap';
+                renderGallery();
+            });
+        });
+
+        // Avvio immediato
+        loadInitialWines();
+        renderGallery();
+    </script>
+
+    <!-- Modulo Firebase Firestore (Sincronizzazione in tempo reale progetto cantina-di-zio) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSn67iuiPWfy5CR-YvKHHuRO5ZdFUZgsw",
+            authDomain: "cantina-di-zio.firebaseapp.com",
+            projectId: "cantina-di-zio",
+            storageBucket: "cantina-di-zio.firebasestorage.app",
+            messagingSenderId: "821373817746",
+            appId: "1:821373817746:web:9660f1071c9f9cfc60e74b"
+        };
+
+        let db = null;
+        let winesCol = null;
+        let isCloudReady = false;
+
+        function setSyncStatus(state, message) {
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncText');
+            if (!dot || !text) return;
+            dot.classList.remove('bg-amber-400', 'bg-emerald-400', 'bg-red-400', 'animate-pulse');
+            if (state === 'online') {
+                dot.classList.add('bg-emerald-400');
+                text.textContent = message || 'Cloud sincronizzato';
+            } else if (state === 'error') {
+                dot.classList.add('bg-red-400');
+                text.textContent = message || 'Modalità locale';
+            } else {
+                dot.classList.add('bg-amber-400', 'animate-pulse');
+                text.textContent = message || 'Connessione cloud…';
+            }
+        }
+
+        function initFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                winesCol = collection(db, 'wines');
+                isCloudReady = true;
+
+                onSnapshot(winesCol, async (snapshot) => {
+                    const cloudWines = [];
+                    snapshot.forEach((docSnap) => {
+                        cloudWines.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+
+                    // Se il database Firestore è vuoto al primo avvio, carica i vini di esempio
+                    if (cloudWines.length === 0 && !sessionStorage.getItem('cantina_wines_seeded')) {
+                        sessionStorage.setItem('cantina_wines_seeded', '1');
+                        for (const w of window.DEFAULT_WINES) {
+                            await setDoc(doc(winesCol, w.id), w);
+                        }
+                        setSyncStatus('online', 'Cloud sincronizzato');
+                        return;
+                    }
+
+                    // Ordina per annata decrescente
+                    cloudWines.sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0));
+                    window.wines = cloudWines;
+                    window.saveToLocalCache();
+                    window.renderGallery();
+                    setSyncStatus('online', 'Cloud sincronizzato');
+                }, (error) => {
+                    console.error('Errore Firestore onSnapshot:', error);
+                    setSyncStatus('error', 'Modalità locale (offline)');
+                });
+            } catch (err) {
+                console.error('Errore inizializzazione Firebase:', err);
+                setSyncStatus('error', 'Modalità locale');
+            }
+        }
+
+        window.cloudSaveWine = async function(wineData) {
+            if (!isCloudReady || !winesCol) return false;
+            try {
+                await setDoc(doc(winesCol, wineData.id), wineData);
+                return true;
+            } catch (err) {
+                console.error('Errore salvataggio Firestore:', err);
+                return false;
+            }
+        };
+
+        window.cloudUpdateBottles = async function(id, bottles) {
+            if (!isCloudReady || !winesCol) return false;
+            try {
+                await updateDoc(doc(winesCol, id), { bottles });
+                return true;
+            } catch (err) {
+                console.error('Errore aggiornamento bottiglie Firestore:', err);
+                return false;
+            }
+        };
+
+        window.cloudDeleteWine = async function(id) {
+            if (!isCloudReady || !winesCol) return false;
+            try {
+                await deleteDoc(doc(winesCol, id));
+                return true;
+            } catch (err) {
+                console.error('Errore eliminazione Firestore:', err);
+                return false;
+            }
+        };
+
+        initFirebase();
+    </script>
+</body>
+</html>
